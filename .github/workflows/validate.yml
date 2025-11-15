@@ -1,0 +1,37 @@
+name: Validate specs and markdown
+
+on:
+  push:
+    paths:
+      - 'ai-specs/**'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'ai-specs/**'
+      - '.github/workflows/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install validators
+        run: |
+          npm install -g @redocly/openapi-cli markdownlint-cli@0.33.0
+
+      - name: Validate OpenAPI spec
+        run: |
+          echo "Validating OpenAPI file: ai-specs/specs/api-spec.yml"
+          openapi lint ai-specs/specs/api-spec.yml
+
+      - name: Lint Markdown
+        run: |
+          echo "Linting markdown files"
+          markdownlint "**/*.md" --config .markdownlint.json || true
